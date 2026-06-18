@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Brief — AI 일간 브리핑</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─────────────────────────────────────────
+       디자인 토큰 (CSS Variables)
+    ───────────────────────────────────────── */
+    :root {
+      --color-primary:        #1A56A4;
+      --color-primary-light:  #EFF6FF;
+      --color-accent:         #0EA5E9;
+
+      --color-bg:             #F8FAFC;
+      --color-surface:        #FFFFFF;
+      --color-surface-alt:    #F1F5F9;
+
+      --color-text-primary:   #1E293B;
+      --color-text-secondary: #64748B;
+      --color-text-muted:     #94A3B8;
+
+      --color-weather:        #0EA5E9;
+      --color-exchange:       #10B981;
+      --color-news:           #8B5CF6;
+      --color-briefing:       #1A56A4;
+
+      --color-error:          #EF4444;
+      --color-error-light:    #FEF2F2;
+
+      --font: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --text-2xl: 1.75rem;
+      --text-xl:  1.5rem;
+      --text-lg:  1.125rem;
+      --text-base:1rem;
+      --text-sm:  0.875rem;
+      --text-xs:  0.75rem;
+
+      --space-1:  4px;
+      --space-2:  8px;
+      --space-3:  12px;
+      --space-4:  16px;
+      --space-5:  20px;
+      --space-6:  24px;
+      --space-8:  32px;
+      --space-10: 40px;
+      --space-12: 48px;
+
+      --shadow-card: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-modal: 0 20px 60px rgba(0,0,0,.18);
+      --radius-card: 16px;
+      --radius-btn:  9999px;
+      --radius-sm:   8px;
+    }
+
+    /* ─────────────────────────────────────────
+       Reset & Base
+    ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font);
+      background: var(--color-bg);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: var(--font); cursor: pointer; border: none; outline: none; }
+    button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+    /* ─────────────────────────────────────────
+       Layout — 페이지 래퍼
+    ───────────────────────────────────────── */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: var(--space-8) var(--space-6);
+    }
+
+    /* ─────────────────────────────────────────
+       Header
+    ───────────────────────────────────────── */
+    .site-header {
+      margin-bottom: var(--space-8);
+    }
+    .site-header__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+      margin-bottom: var(--space-2);
+    }
+    .site-header__title {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+    .site-header__date {
+      font-size: var(--text-lg);
+      font-weight: 400;
+      color: var(--color-text-secondary);
+    }
+    .site-header__location {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      background: var(--color-surface-alt);
+      border-radius: var(--radius-btn);
+      padding: 2px var(--space-3);
+      margin-top: var(--space-2);
+    }
+
+    /* ─────────────────────────────────────────
+       DataGrid — 3열 카드 레이아웃
+    ───────────────────────────────────────── */
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+    @media (max-width: 768px) {
+      .data-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .data-grid { grid-template-columns: 1fr; }
+      .page { padding: var(--space-4); }
+    }
+
+    /* ─────────────────────────────────────────
+       Card Component
+    ───────────────────────────────────────── */
+    .card {
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: var(--space-6);
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn .4s ease both;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius-card) var(--radius-card) 0 0;
+    }
+    .card--weather::before  { background: var(--color-weather); }
+    .card--exchange::before { background: var(--color-exchange); }
+    .card--news::before     { background: var(--color-news); }
+
+    .card__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+    .card__icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.125rem;
+      flex-shrink: 0;
+    }
+    .card--weather  .card__icon { background: #E0F2FE; }
+    .card--exchange .card__icon { background: #D1FAE5; }
+    .card--news     .card__icon { background: #EDE9FE; }
+
+    .card__label {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .card--weather  .card__label { color: var(--color-weather); }
+    .card--exchange .card__label { color: var(--color-exchange); }
+    .card--news     .card__label { color: var(--color-news); }
+
+    /* 날씨 카드 내용 */
+    .weather-temp {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      line-height: 1;
+      margin-bottom: var(--space-2);
+    }
+    .weather-desc {
+      font-size: var(--text-base);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-3);
+    }
+    .weather-icon-big {
+      font-size: 1.25rem;
+      margin-right: var(--space-1);
+    }
+    .weather-rain {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-btn);
+    }
+
+    /* 환율 카드 내용 */
+    .rate-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--color-surface-alt);
+    }
+    .rate-row:last-child { border-bottom: none; }
+    .rate-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+    .rate-value {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--color-text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .rate-unit {
+      font-size: var(--text-xs);
+      font-weight: 400;
+      color: var(--color-text-muted);
+      margin-left: 2px;
+    }
+    .rate-note {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-top: var(--space-3);
+    }
+
+    /* 뉴스 카드 내용 */
+    .news-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .news-item {
+      display: flex;
+      gap: var(--space-2);
+      align-items: flex-start;
+    }
+    .news-num {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #EDE9FE;
+      color: var(--color-news);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px;
+    }
+    .news-title {
+      font-size: var(--text-sm);
+      color: var(--color-text-primary);
+      line-height: 1.45;
+    }
+    .news-title a:hover { color: var(--color-news); }
+
+    /* ─────────────────────────────────────────
+       BriefingSection
+    ───────────────────────────────────────── */
+    .briefing-section {
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      margin-bottom: var(--space-6);
+      animation: fadeIn .4s .1s ease both;
+    }
+    .briefing-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-5) var(--space-6);
+      background: linear-gradient(135deg, var(--color-primary) 0%, #2563EB 100%);
+      color: #fff;
+    }
+    .briefing-header__icon {
+      font-size: 1.25rem;
+    }
+    .briefing-header__title {
+      font-size: var(--text-base);
+      font-weight: 700;
+    }
+    .briefing-header__badge {
+      margin-left: auto;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      background: rgba(255,255,255,.2);
+      border-radius: var(--radius-btn);
+      padding: 2px 10px;
+    }
+    .briefing-body {
+      padding: var(--space-6);
+      min-height: 160px;
+    }
+    .briefing-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      min-height: 140px;
+      color: var(--color-text-muted);
+      text-align: center;
+    }
+    .briefing-empty__icon { font-size: 2rem; }
+    .briefing-empty__text { font-size: var(--text-sm); }
+    .briefing-text {
+      font-size: var(--text-base);
+      line-height: 1.8;
+      color: var(--color-text-primary);
+      white-space: pre-wrap;
+    }
+    .briefing-text.streaming::after {
+      content: '▋';
+      display: inline-block;
+      color: var(--color-primary);
+      animation: blink .8s step-start infinite;
+    }
+
+    /* ─────────────────────────────────────────
+       ActionBar
+    ───────────────────────────────────────── */
+    .action-bar {
+      display: flex;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      animation: fadeIn .4s .15s ease both;
+    }
+
+    /* ─────────────────────────────────────────
+       Button Component
+    ───────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 12px var(--space-6);
+      border-radius: var(--radius-btn);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      transition: all .18s ease;
+      white-space: nowrap;
+    }
+    .btn--primary {
+      background: var(--color-primary);
+      color: #fff;
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: #1547A0;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(26,86,164,.3);
+    }
+    .btn--secondary {
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      box-shadow: var(--shadow-card);
+      border: 1px solid #E2E8F0;
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--color-surface-alt);
+      color: var(--color-text-primary);
+    }
+    .btn--danger {
+      background: var(--color-error-light);
+      color: var(--color-error);
+      border: 1px solid #FECACA;
+    }
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .btn--sm {
+      padding: 8px var(--space-4);
+      font-size: var(--text-xs);
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+    .spinner--dark {
+      border-color: rgba(100,116,139,.3);
+      border-top-color: var(--color-text-secondary);
+    }
+
+    /* ─────────────────────────────────────────
+       Skeleton Loader
+    ───────────────────────────────────────── */
+    .skeleton {
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: var(--radius-sm);
+    }
+    .skeleton--text   { height: 14px; margin-bottom: var(--space-2); }
+    .skeleton--text-lg{ height: 40px; margin-bottom: var(--space-3); }
+    .skeleton--pill   { height: 22px; width: 80px; border-radius: var(--radius-btn); }
+
+    /* ─────────────────────────────────────────
+       Error Badge
+    ───────────────────────────────────────── */
+    .error-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      background: var(--color-error-light);
+      color: var(--color-error);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-btn);
+    }
+    .error-msg {
+      background: var(--color-error-light);
+      color: var(--color-error);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      font-size: var(--text-sm);
+      line-height: 1.6;
+    }
+
+    /* ─────────────────────────────────────────
+       Toast
+    ───────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: var(--space-6);
+      right: var(--space-6);
+      background: var(--color-text-primary);
+      color: #fff;
+      padding: 12px var(--space-5);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      animation: toastIn .2s ease;
+      z-index: 1000;
+    }
+    .toast.hiding { animation: toastOut .2s ease forwards; }
+
+    /* ─────────────────────────────────────────
+       Modal
+    ───────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: var(--space-4);
+      animation: fadeIn .2s ease;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal {
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-modal);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+    }
+    .modal__header {
+      padding: var(--space-6);
+      background: linear-gradient(135deg, var(--color-primary) 0%, #2563EB 100%);
+      color: #fff;
+    }
+    .modal__header h2 {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      margin-bottom: var(--space-1);
+    }
+    .modal__header p {
+      font-size: var(--text-sm);
+      opacity: .85;
+    }
+    .modal__body { padding: var(--space-6); }
+    .form-group { margin-bottom: var(--space-4); }
+    .form-label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: var(--space-2);
+    }
+    .form-label span {
+      font-weight: 400;
+      color: var(--color-text-muted);
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px var(--space-4);
+      border: 1.5px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: var(--text-sm);
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+      transition: border-color .15s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(26,86,164,.12);
+    }
+    .form-hint {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-top: var(--space-1);
+    }
+    .modal__footer {
+      padding: 0 var(--space-6) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .modal__footer .btn { width: 100%; justify-content: center; }
+    .security-note {
+      background: var(--color-surface-alt);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+    .security-note strong { color: var(--color-text-secondary); }
+
+    /* ─────────────────────────────────────────
+       Animations
+    ───────────────────────────────────────── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toastOut {
+      to { opacity: 0; transform: translateY(8px); }
+    }
+
+    /* ─────────────────────────────────────────
+       Utility
+    ───────────────────────────────────────── */
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── API Key 입력 모달 ── -->
+<div class="modal-overlay hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal__header">
+      <h2 id="modal-title">🔑 API Key 설정</h2>
+      <p>Daily Brief를 시작하려면 API Key를 입력해 주세요.</p>
+    </div>
+    <div class="modal__body">
+      <div class="form-group">
+        <label class="form-label" for="input-claude-key">
+          Claude API Key <span>(필수)</span>
+        </label>
+        <input
+          class="form-input"
+          type="password"
+          id="input-claude-key"
+          placeholder="sk-ant-..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="form-hint">Anthropic Console에서 발급한 키를 입력하세요.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="input-exchange-key">
+          ExchangeRate API Key <span>(선택 — 없으면 환율 생략)</span>
+        </label>
+        <input
+          class="form-input"
+          type="password"
+          id="input-exchange-key"
+          placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="form-hint">exchangerate-api.com 무료 계정에서 발급하세요.</p>
+      </div>
+    </div>
+    <div class="modal__footer">
+      <button class="btn btn--primary" id="btn-save-keys" onclick="saveKeys()">
+        저장하고 시작하기
+      </button>
+      <div class="security-note">
+        🔒 <strong>보안 안내:</strong> 입력한 키는 <strong>sessionStorage</strong>에만 저장되며, 탭을 닫으면 자동으로 삭제됩니다. 절대 공개 저장소에 업로드하지 마세요.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 메인 페이지 ── -->
+<main class="page">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="site-header__eyebrow">
+      <span>🌅</span>
+      <span>Daily Brief · AI 일간 브리핑 어시스턴트</span>
+    </div>
+    <h1 class="site-header__title">
+      <span id="header-date">오늘의 브리핑</span>
+      <span class="site-header__date" id="header-weekday"></span>
+    </h1>
+    <div class="site-header__location" id="header-location" aria-live="polite">
+      📍 위치 확인 중…
+    </div>
+  </header>
+
+  <!-- DataGrid -->
+  <section class="data-grid" aria-label="오늘의 데이터">
+
+    <!-- 날씨 카드 -->
+    <article class="card card--weather" id="card-weather" aria-label="날씨 정보">
+      <div class="card__header">
+        <div class="card__icon" aria-hidden="true">🌤️</div>
+        <span class="card__label">날씨</span>
+      </div>
+      <div id="weather-body">
+        <div class="skeleton skeleton--text-lg" style="width:70%"></div>
+        <div class="skeleton skeleton--text" style="width:55%"></div>
+        <div class="skeleton skeleton--pill" style="margin-top:12px"></div>
+      </div>
+    </article>
+
+    <!-- 환율 카드 -->
+    <article class="card card--exchange" id="card-exchange" aria-label="환율 정보">
+      <div class="card__header">
+        <div class="card__icon" aria-hidden="true">💱</div>
+        <span class="card__label">환율</span>
+      </div>
+      <div id="exchange-body">
+        <div class="skeleton skeleton--text" style="width:100%"></div>
+        <div class="skeleton skeleton--text" style="width:100%"></div>
+        <div class="skeleton skeleton--text" style="width:60%;margin-top:8px"></div>
+      </div>
+    </article>
+
+    <!-- 뉴스 카드 -->
+    <article class="card card--news" id="card-news" aria-label="주요 뉴스">
+      <div class="card__header">
+        <div class="card__icon" aria-hidden="true">📰</div>
+        <span class="card__label">주요 뉴스</span>
+      </div>
+      <div id="news-body">
+        <div class="skeleton skeleton--text" style="width:100%"></div>
+        <div class="skeleton skeleton--text" style="width:90%"></div>
+        <div class="skeleton skeleton--text" style="width:95%"></div>
+        <div class="skeleton skeleton--text" style="width:80%"></div>
+        <div class="skeleton skeleton--text" style="width:88%"></div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Briefing Section -->
+  <section class="briefing-section" aria-label="AI 브리핑">
+    <div class="briefing-header">
+      <span class="briefing-header__icon" aria-hidden="true">🤖</span>
+      <span class="briefing-header__title">오늘의 AI 브리핑</span>
+      <span class="briefing-header__badge" id="briefing-badge">claude-sonnet-4-6</span>
+    </div>
+    <div class="briefing-body" id="briefing-body" aria-live="polite">
+      <div class="briefing-empty" id="briefing-empty">
+        <span class="briefing-empty__icon" aria-hidden="true">✨</span>
+        <span class="briefing-empty__text">데이터를 불러온 후 아래 버튼을 눌러 브리핑을 생성해 보세요.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ActionBar -->
+  <div class="action-bar">
+    <button
+      class="btn btn--primary"
+      id="btn-generate"
+      onclick="handleGenerate()"
+      disabled
+      aria-label="AI 브리핑 생성"
+    >
+      <span id="btn-generate-icon">✨</span>
+      <span id="btn-generate-text">브리핑 생성</span>
+    </button>
+    <button
+      class="btn btn--secondary"
+      id="btn-copy"
+      onclick="copyBriefing()"
+      aria-label="브리핑 텍스트 복사"
+      disabled
+    >
+      📋 복사
+    </button>
+    <button
+      class="btn btn--secondary btn--sm"
+      onclick="showModal()"
+      aria-label="API Key 재설정"
+      style="margin-left:auto"
+    >
+      🔑 Key 변경
+    </button>
+  </div>
+
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════════════════════ */
+const CONFIG = {
+  claudeModel:    'claude-sonnet-4-6',
+  claudeEndpoint: 'https://api.anthropic.com/v1/messages',
+  claudeMaxTokens: 600,
+  weatherEndpoint: 'https://api.open-meteo.com/v1/forecast',
+  exchangeEndpoint: 'https://v6.exchangerate-api.com/v6',
+  newsEndpoint:   'https://api.rss2json.com/v1/api.json',
+  newsRssUrl:     'https://feeds.bbci.co.uk/korean/rss.xml',
+  newsCount:       5,
+};
+
+/* WMO 날씨 코드 → 한글 + 이모지 */
+const WMO_CODES = {
+   0: { text: '맑음',         icon: '☀️' },
+   1: { text: '대체로 맑음',  icon: '🌤️' },
+   2: { text: '구름 조금',    icon: '⛅' },
+   3: { text: '흐림',         icon: '☁️' },
+  45: { text: '안개',         icon: '🌫️' },
+  48: { text: '진한 안개',    icon: '🌫️' },
+  51: { text: '가벼운 이슬비',icon: '🌦️' },
+  53: { text: '이슬비',       icon: '🌧️' },
+  55: { text: '강한 이슬비',  icon: '🌧️' },
+  61: { text: '가벼운 비',    icon: '🌧️' },
+  63: { text: '비',           icon: '🌧️' },
+  65: { text: '강한 비',      icon: '🌧️' },
+  66: { text: '얼어붙는 비',  icon: '🌨️' },
+  67: { text: '강한 얼어붙는 비', icon: '🌨️' },
+  71: { text: '가벼운 눈',    icon: '🌨️' },
+  73: { text: '눈',           icon: '🌨️' },
+  75: { text: '강한 눈',      icon: '❄️' },
+  77: { text: '싸락눈',       icon: '❄️' },
+  80: { text: '소나기',       icon: '⛈️' },
+  81: { text: '강한 소나기',  icon: '⛈️' },
+  82: { text: '매우 강한 소나기', icon: '⛈️' },
+  95: { text: '뇌우',         icon: '⚡' },
+  96: { text: '뇌우+우박',    icon: '⚡' },
+  99: { text: '강한 뇌우+우박',icon: '⚡' },
+};
+function getWeatherInfo(code) {
+  if (WMO_CODES[code]) return WMO_CODES[code];
+  // 범위 매핑
+  if (code >= 1  && code <= 3)  return WMO_CODES[code <= 1 ? 1 : code === 2 ? 2 : 3];
+  if (code >= 45 && code <= 48) return WMO_CODES[45];
+  if (code >= 51 && code <= 55) return WMO_CODES[53];
+  if (code >= 61 && code <= 65) return WMO_CODES[63];
+  if (code >= 71 && code <= 77) return WMO_CODES[73];
+  if (code >= 80 && code <= 82) return WMO_CODES[80];
+  if (code >= 95 && code <= 99) return WMO_CODES[95];
+  return { text: '알 수 없음', icon: '🌡️' };
+}
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+const state = {
+  keys: { claude: '', exchange: '' },
+  coords: null,
+  locationName: '',
+  weather: null,
+  rates: null,
+  headlines: null,
+  briefingText: '',
+  streaming: false,
+  dataReady: false,
+};
+
+/* ═══════════════════════════════════════════════════════
+   API KEY 관리
+═══════════════════════════════════════════════════════ */
+function loadKeys() {
+  state.keys.claude   = sessionStorage.getItem('db_claude_key')   || '';
+  state.keys.exchange = sessionStorage.getItem('db_exchange_key') || '';
+}
+function saveKeys() {
+  const claudeVal   = document.getElementById('input-claude-key').value.trim();
+  const exchangeVal = document.getElementById('input-exchange-key').value.trim();
+  if (!claudeVal) {
+    alert('Claude API Key는 필수입니다.');
+    return;
+  }
+  sessionStorage.setItem('db_claude_key',   claudeVal);
+  sessionStorage.setItem('db_exchange_key', exchangeVal);
+  state.keys.claude   = claudeVal;
+  state.keys.exchange = exchangeVal;
+  hideModal();
+  init();
+}
+function showModal() {
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('input-claude-key').focus();
+}
+function hideModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+
+/* ═══════════════════════════════════════════════════════
+   FETCHERS
+═══════════════════════════════════════════════════════ */
+async function getLocation() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      resolve({ lat: 37.5665, lon: 126.9780 }); // 서울 기본값
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      ()  => resolve({ lat: 37.5665, lon: 126.9780 }),
+      { timeout: 8000 }
+    );
+  });
+}
+
+async function reverseGeocode(lat, lon) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=ko`;
+    const r = await fetch(url);
+    const d = await r.json();
+    const addr = d.address;
+    return addr.city || addr.county || addr.state || '현재 위치';
+  } catch {
+    return '현재 위치';
+  }
+}
+
+async function fetchWeather(lat, lon) {
+  const params = new URLSearchParams({
+    latitude:  lat,
+    longitude: lon,
+    current:   ['temperature_2m', 'weathercode', 'precipitation_probability'].join(','),
+    timezone:  'Asia/Seoul',
+  });
+  const r = await fetch(`${CONFIG.weatherEndpoint}?${params}`);
+  if (!r.ok) throw new Error('날씨 API 오류');
+  const d = await r.json();
+  return {
+    temp: d.current.temperature_2m,
+    code: d.current.weathercode,
+    rain: d.current.precipitation_probability,
+    ...getWeatherInfo(d.current.weathercode),
+  };
+}
+
+async function fetchRates() {
+  if (!state.keys.exchange) return { usdKrw: '—', jpyKrw: '—', noKey: true };
+  try {
+    const r = await fetch(`${CONFIG.exchangeEndpoint}/${state.keys.exchange}/latest/USD`);
+    const d = await r.json();
+    if (d.result !== 'success') throw new Error('환율 API 오류');
+    return {
+      usdKrw: Math.round(d.conversion_rates.KRW).toLocaleString('ko-KR'),
+      jpyKrw: ((d.conversion_rates.KRW / d.conversion_rates.JPY) * 100).toFixed(1),
+    };
+  } catch {
+    return { usdKrw: '오류', jpyKrw: '오류', error: true };
+  }
+}
+
+async function fetchNews() {
+  const params = new URLSearchParams({
+    rss_url: CONFIG.newsRssUrl,
+    count:   CONFIG.newsCount,
+  });
+  const r = await fetch(`${CONFIG.newsEndpoint}?${params}`);
+  if (!r.ok) throw new Error('뉴스 API 오류');
+  const d = await r.json();
+  if (d.status !== 'ok') throw new Error('뉴스 파싱 오류');
+  return d.items.map(item => ({
+    title:   item.title,
+    link:    item.link,
+    pubDate: item.pubDate,
+  }));
+}
+
+/* ═══════════════════════════════════════════════════════
+   PROMPT BUILDER
+═══════════════════════════════════════════════════════ */
+function buildPrompt(weather, rates, headlines) {
+  const today = new Date().toLocaleDateString('ko-KR', {
+    year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+  });
+  const rateLines = rates.noKey
+    ? '- 환율 정보 없음 (API Key 미입력)'
+    : `- USD/KRW: ${rates.usdKrw}원\n- JPY/KRW (100엔): ${rates.jpyKrw}원`;
+
+  return `## 오늘의 데이터 (${today} · ${state.locationName})
+
+### 날씨
+- 현재 기온: ${weather.temp}℃
+- 날씨 상태: ${weather.icon} ${weather.text}
+- 강수 확률: ${weather.rain}%
+
+### 환율
+${rateLines}
+
+### 오늘의 주요 뉴스 (BBC 코리아)
+${headlines.map((h, i) => `${i + 1}. ${h.title}`).join('\n')}
+
+위 데이터를 바탕으로 오늘 하루 브리핑을 작성해 주세요.`.trim();
+}
+
+/* ═══════════════════════════════════════════════════════
+   CLAUDE STREAMING
+═══════════════════════════════════════════════════════ */
+async function streamBriefing(prompt) {
+  const response = await fetch(CONFIG.claudeEndpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type':   'application/json',
+      'x-api-key':      state.keys.claude,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model:      CONFIG.claudeModel,
+      max_tokens: CONFIG.claudeMaxTokens,
+      stream:     true,
+      system: `당신은 친절하고 유익한 일간 브리핑 어시스턴트입니다.
+제공된 날씨·환율·뉴스 데이터를 바탕으로 오늘 하루를 준비하는 데 도움이 되는
+자연스럽고 읽기 쉬운 브리핑을 3–4문단으로 작성하세요.
+어투: 전문적이되 친근하게. 이모지 2–3개 포함.`,
+      messages: [{ role: 'user', content: prompt }],
+    }),
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `HTTP ${response.status}`);
+  }
+
+  const reader  = response.body.getReader();
+  const decoder = new TextDecoder();
+  let   buffer  = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop(); // 마지막 미완성 줄 보관
+
+    for (const line of lines) {
+      if (!line.startsWith('data: ')) continue;
+      const raw = line.slice(6).trim();
+      if (raw === '[DONE]') continue;
+      try {
+        const json = JSON.parse(raw);
+        if (json.type === 'content_block_delta' && json.delta?.text) {
+          appendBriefingText(json.delta.text);
+        }
+      } catch { /* 파싱 오류 무시 */ }
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   UI — 렌더링 함수
+═══════════════════════════════════════════════════════ */
+function renderHeader() {
+  const now = new Date();
+  document.getElementById('header-date').textContent =
+    now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('header-weekday').textContent =
+    now.toLocaleDateString('ko-KR', { weekday: 'long' });
+}
+
+function renderLocation(name) {
+  document.getElementById('header-location').innerHTML = `📍 ${name}`;
+}
+
+function renderWeather(w) {
+  document.getElementById('weather-body').innerHTML = `
+    <div class="weather-temp">
+      <span aria-label="${w.text}">${w.icon}</span> ${w.temp}°C
+    </div>
+    <div class="weather-desc">${w.text}</div>
+    <span class="weather-rain" aria-label="강수 확률 ${w.rain}퍼센트">
+      🌧️ 강수 ${w.rain}%
+    </span>
+  `;
+}
+
+function renderWeatherError() {
+  document.getElementById('weather-body').innerHTML =
+    `<span class="error-badge">⚠️ 날씨 로드 실패</span>`;
+}
+
+function renderRates(r) {
+  if (r.noKey) {
+    document.getElementById('exchange-body').innerHTML = `
+      <p style="font-size:var(--text-sm);color:var(--color-text-muted);line-height:1.6">
+        ExchangeRate API Key를 입력하면<br>실시간 환율을 볼 수 있어요.
+      </p>
+    `;
+    return;
+  }
+  const hasError = r.error;
+  document.getElementById('exchange-body').innerHTML = `
+    <div class="rate-row">
+      <span class="rate-label">USD / KRW</span>
+      <span class="rate-value">${r.usdKrw}<span class="rate-unit">원</span></span>
+    </div>
+    <div class="rate-row">
+      <span class="rate-label">JPY / KRW</span>
+      <span class="rate-value">${r.jpyKrw}<span class="rate-unit">원</span></span>
+    </div>
+    <p class="rate-note">${hasError ? '⚠️ 데이터 오류' : '* JPY는 100엔 기준'}</p>
+  `;
+}
+
+function renderNews(headlines) {
+  const items = headlines.map((h, i) => `
+    <li class="news-item">
+      <span class="news-num" aria-hidden="true">${i + 1}</span>
+      <span class="news-title">
+        <a href="${h.link}" target="_blank" rel="noopener noreferrer">${h.title}</a>
+      </span>
+    </li>
+  `).join('');
+  document.getElementById('news-body').innerHTML =
+    `<ul class="news-list" aria-label="주요 뉴스 ${headlines.length}건">${items}</ul>`;
+}
+
+function renderNewsError() {
+  document.getElementById('news-body').innerHTML =
+    `<span class="error-badge">⚠️ 뉴스 로드 실패</span>`;
+}
+
+function setBriefingStreaming() {
+  const body = document.getElementById('briefing-body');
+  body.innerHTML = '<p class="briefing-text streaming" id="briefing-text"></p>';
+  state.briefingText = '';
+}
+
+function appendBriefingText(chunk) {
+  state.briefingText += chunk;
+  const el = document.getElementById('briefing-text');
+  if (el) el.textContent = state.briefingText;
+}
+
+function finishBriefingStreaming() {
+  const el = document.getElementById('briefing-text');
+  if (el) el.classList.remove('streaming');
+}
+
+function setBriefingError(msg) {
+  document.getElementById('briefing-body').innerHTML =
+    `<div class="error-msg">⚠️ ${msg}</div>`;
+}
+
+function setGenerateBtn(state) {
+  const btn  = document.getElementById('btn-generate');
+  const icon = document.getElementById('btn-generate-icon');
+  const text = document.getElementById('btn-generate-text');
+  if (state === 'loading') {
+    btn.disabled = true;
+    icon.outerHTML = '<span class="spinner" id="btn-generate-icon"></span>';
+    text.textContent = '브리핑 생성 중…';
+  } else if (state === 'ready') {
+    btn.disabled = false;
+    document.getElementById('btn-generate-icon').outerHTML =
+      '<span id="btn-generate-icon">🔄</span>';
+    text.textContent = '브리핑 새로 생성';
+  } else if (state === 'disabled') {
+    btn.disabled = true;
+    document.getElementById('btn-generate-icon').outerHTML =
+      '<span id="btn-generate-icon">✨</span>';
+    text.textContent = '브리핑 생성';
+  }
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('hiding');
+    setTimeout(() => el.remove(), 200);
+  }, 2200);
+}
+
+async function copyBriefing() {
+  if (!state.briefingText) return;
+  try {
+    await navigator.clipboard.writeText(state.briefingText);
+    showToast('✅ 브리핑이 클립보드에 복사되었습니다.');
+  } catch {
+    showToast('⚠️ 복사에 실패했습니다. 텍스트를 직접 선택해 주세요.');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   HANDLE GENERATE
+═══════════════════════════════════════════════════════ */
+async function handleGenerate() {
+  if (state.streaming) return;
+  if (!state.dataReady) return;
+
+  state.streaming = true;
+  setGenerateBtn('loading');
+  document.getElementById('btn-copy').disabled = true;
+
+  setBriefingStreaming();
+
+  try {
+    const prompt = buildPrompt(state.weather, state.rates, state.headlines);
+    await streamBriefing(prompt);
+    finishBriefingStreaming();
+    setGenerateBtn('ready');
+    document.getElementById('btn-copy').disabled = false;
+  } catch (e) {
+    console.error(e);
+    setBriefingError(`브리핑 생성 중 오류가 발생했습니다.<br>${e.message}`);
+    setGenerateBtn('ready');
+  } finally {
+    state.streaming = false;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+async function init() {
+  renderHeader();
+  setGenerateBtn('disabled');
+  state.dataReady = false;
+
+  // 위치 가져오기
+  let lat = 37.5665, lon = 126.9780;
+  try {
+    const coords = await getLocation();
+    lat = coords.lat;
+    lon = coords.lon;
+  } catch { /* 기본값 사용 */ }
+  state.coords = { lat, lon };
+
+  // 도시명 (비동기, UI만 업데이트)
+  reverseGeocode(lat, lon).then(name => {
+    state.locationName = name;
+    renderLocation(name);
+  });
+
+  // 병렬 데이터 수집
+  const [weatherResult, ratesResult, newsResult] = await Promise.allSettled([
+    fetchWeather(lat, lon),
+    fetchRates(),
+    fetchNews(),
+  ]);
+
+  // 날씨
+  if (weatherResult.status === 'fulfilled') {
+    state.weather = weatherResult.value;
+    renderWeather(state.weather);
+  } else {
+    console.error('날씨:', weatherResult.reason);
+    renderWeatherError();
+  }
+
+  // 환율
+  if (ratesResult.status === 'fulfilled') {
+    state.rates = ratesResult.value;
+    renderRates(state.rates);
+  } else {
+    console.error('환율:', ratesResult.reason);
+    renderRates({ usdKrw: '오류', jpyKrw: '오류', error: true });
+    state.rates = { usdKrw: '오류', jpyKrw: '오류', error: true };
+  }
+
+  // 뉴스
+  if (newsResult.status === 'fulfilled') {
+    state.headlines = newsResult.value;
+    renderNews(state.headlines);
+  } else {
+    console.error('뉴스:', newsResult.reason);
+    renderNewsError();
+    state.headlines = [];
+  }
+
+  // 최소 날씨 + 뉴스 있으면 브리핑 활성화
+  if (state.weather && state.headlines) {
+    state.dataReady = true;
+    if (!state.rates) state.rates = { usdKrw: '—', jpyKrw: '—', noKey: true };
+    setGenerateBtn('ready');
+    document.getElementById('briefing-body').innerHTML = `
+      <div class="briefing-empty" id="briefing-empty">
+        <span class="briefing-empty__icon" aria-hidden="true">✨</span>
+        <span class="briefing-empty__text">데이터 준비 완료! 아래 버튼을 눌러 브리핑을 생성하세요.</span>
+      </div>
+    `;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  loadKeys();
+  if (!state.keys.claude) {
+    showModal();
+  } else {
+    init();
+  }
+});
+</script>
+</body>
+</html>
